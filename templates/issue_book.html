@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Issue Book — LibraryMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Issue Book</h2><p>Lend a book to a member</p></div>
+    <a href="{{ url_for('issued_books') }}" class="btn btn-ghost"><i class="fas fa-list"></i> All Issues</a>
+</div>
+<div class="card" style="max-width:620px;">
+    <form method="POST">
+        <div class="form-grid">
+            <div class="form-group full">
+                <label>Select Book *</label>
+                <select name="book_id" required>
+                    <option value="">— Choose available book —</option>
+                    {% for b in books %}<option value="{{ b.id }}">{{ b.title }} by {{ b.author }} ({{ b.available_copies }} left)</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group full">
+                <label>Select Member *</label>
+                <select name="member_id" required>
+                    <option value="">— Choose member —</option>
+                    {% for m in members %}<option value="{{ m.id }}">{{ m.name }} — {{ m.email }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group full">
+                <label>Loan Duration (days)</label>
+                <input type="number" name="loan_days" value="14" min="1" max="90">
+                <small class="hint">A fine of ₹5/day applies after the due date</small>
+            </div>
+        </div>
+        <div style="margin-top:22px;display:flex;gap:10px;">
+            <button type="submit" class="btn btn-sage"><i class="fas fa-arrow-up-from-bracket"></i> Issue Book</button>
+            <a href="{{ url_for('index') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — LibraryMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Dashboard</h2>
+        <p>Overview of your library system</p>
+    </div>
+    <a href="{{ url_for('issue_book') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Issue Book</a>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card green">
+        <div class="stat-icon-wrap"><i class="fas fa-book"></i></div>
+        <div class="stat-value">{{ total_books }}</div>
+        <div class="stat-label">Book Titles</div>
+    </div>
+    <div class="stat-card amber">
+        <div class="stat-icon-wrap"><i class="fas fa-users"></i></div>
+        <div class="stat-value">{{ total_members }}</div>
+        <div class="stat-label">Members</div>
+    </div>
+    <div class="stat-card slate">
+        <div class="stat-icon-wrap"><i class="fas fa-arrow-up-from-bracket"></i></div>
+        <div class="stat-value">{{ active_issues }}</div>
+        <div class="stat-label">Active Issues</div>
+    </div>
+    <div class="stat-card rose">
+        <div class="stat-icon-wrap"><i class="fas fa-clock"></i></div>
+        <div class="stat-value">{{ overdue }}</div>
+        <div class="stat-label">Overdue Books</div>
+    </div>
+</div>
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <span style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--ink);">Recent Activity</span>
+        <a href="{{ url_for('issued_books') }}" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+        {% if recent_issues %}
+        <table>
+            <thead><tr><th>#</th><th>Book</th><th>Member</th><th>Issue Date</th><th>Due Date</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for r in recent_issues %}
+                <tr>
+                    <td class="text-muted">{{ r.id }}</td>
+                    <td><strong>{{ r.title }}</strong></td>
+                    <td>{{ r.name }}</td>
+                    <td style="font-size:13px;" class="text-muted">{{ r.issue_date }}</td>
+                    <td style="font-size:13px;" class="text-muted">{{ r.due_date }}</td>
+                    <td><span class="badge badge-{{ r.status }}">{{ r.status.upper() }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-book-open"></i><p>No activity yet.</p></div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

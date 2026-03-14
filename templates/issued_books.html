@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Issued Books — LibraryMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Issued Books</h2><p>Track all book issues and returns</p></div>
+    <a href="{{ url_for('issue_book') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Issue New</a>
+</div>
+<div class="card">
+    <div class="table-wrap">
+        {% if records %}
+        <table>
+            <thead>
+                <tr><th>#</th><th>Book</th><th>Member</th><th>Issue Date</th><th>Due Date</th><th>Return Date</th><th>Fine</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td class="text-muted">{{ r.id }}</td>
+                    <td><strong>{{ r.title }}</strong><br><small class="text-muted">{{ r.author }}</small></td>
+                    <td>{{ r.name }}<br><small class="text-muted">{{ r.email }}</small></td>
+                    <td style="font-size:12.5px;" class="text-muted">{{ r.issue_date }}</td>
+                    <td style="font-size:12.5px;color:{% if r.is_overdue %}var(--rose){% else %}var(--ink2){% endif %};">
+                        {{ r.due_date }}{% if r.is_overdue %}<br><small style="color:var(--rose);">Overdue</small>{% endif %}
+                    </td>
+                    <td style="font-size:12.5px;" class="text-muted">{{ r.return_date or '—' }}</td>
+                    <td>
+                        {% if r.current_fine > 0 %}
+                        <span style="color:var(--rose);font-weight:600;">₹{{ r.current_fine }}</span>
+                        {% if r.status=='returned' %}<br><small style="color:{% if r.fine_paid %}var(--sage){% else %}var(--rose){% endif %};">{% if r.fine_paid %}Paid{% else %}Unpaid{% endif %}</small>{% endif %}
+                        {% else %}<span class="text-muted">₹0</span>{% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-{% if r.status=='issued' %}{% if r.is_overdue %}overdue{% else %}issued{% endif %}{% else %}returned{% endif %}">
+                            {% if r.status=='issued' %}{% if r.is_overdue %}OVERDUE{% else %}ISSUED{% endif %}{% else %}RETURNED{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        {% if r.status=='issued' %}
+                        <a href="{{ url_for('return_book', issue_id=r.id) }}" class="btn btn-sage btn-sm"><i class="fas fa-rotate-left"></i> Return</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-list-check"></i><p>No issued books yet.</p></div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

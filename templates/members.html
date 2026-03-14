@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Members — LibraryMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Members</h2><p>Manage library members</p></div>
+    <a href="{{ url_for('add_member') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Member</a>
+</div>
+<div class="card">
+    <form class="search-bar" method="GET">
+        <input type="text" name="search" placeholder="Search by name or email…" value="{{ search }}">
+        <button class="btn btn-ghost" type="submit"><i class="fas fa-search"></i></button>
+        {% if search %}<a href="{{ url_for('members') }}" class="btn btn-ghost">Clear</a>{% endif %}
+    </form>
+    <div class="table-wrap">
+        {% if members %}
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for m in members %}
+                <tr>
+                    <td class="text-muted">{{ m.id }}</td>
+                    <td><strong>{{ m.name }}</strong></td>
+                    <td class="text-muted">{{ m.email }}</td>
+                    <td class="text-muted">{{ m.phone or '—' }}</td>
+                    <td style="font-size:12px;" class="text-muted">{{ m.join_date[:10] }}</td>
+                    <td><a href="{{ url_for('delete_member', member_id=m.id) }}" class="btn btn-rose btn-sm" onclick="return confirm('Remove member?')"><i class="fas fa-trash"></i></a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-users"></i><p>No members found.</p></div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

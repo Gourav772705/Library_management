@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Return Book — LibraryMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Return Book</h2><p>Process book return</p></div>
+    <a href="{{ url_for('issued_books') }}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card" style="max-width:560px;">
+    <div style="background:var(--bg);border-radius:10px;padding:18px;margin-bottom:22px;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div>
+            <div style="font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Book</div>
+            <strong style="font-size:14px;">{{ record.title }}</strong>
+        </div>
+        <div>
+            <div style="font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Member</div>
+            <strong style="font-size:14px;">{{ record.name }}</strong>
+        </div>
+        <div>
+            <div style="font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Issue Date</div>
+            <span style="font-size:13.5px;">{{ record.issue_date }}</span>
+        </div>
+        <div>
+            <div style="font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Due Date</div>
+            <span style="font-size:13.5px;color:{% if record.due_date < return_date %}var(--rose){% else %}var(--sage){% endif %};">{{ record.due_date }}</span>
+        </div>
+    </div>
+
+    {% if fine > 0 %}
+    <div style="background:var(--rose-bg);border:1px solid rgba(184,92,110,.2);border-radius:10px;padding:18px;margin-bottom:22px;">
+        <div style="font-size:11px;color:var(--rose);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:500;">
+            <i class="fas fa-triangle-exclamation"></i> Late Return Fine
+        </div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;color:var(--rose);">₹{{ fine }}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">Returned {{ return_date }} · Due {{ record.due_date }}</div>
+    </div>
+    {% else %}
+    <div style="background:var(--sage-bg);border:1px solid rgba(74,124,89,.2);border-radius:10px;padding:16px;margin-bottom:22px;">
+        <i class="fas fa-circle-check" style="color:var(--sage);"></i>
+        <strong style="color:var(--sage);margin-left:7px;font-size:14px;">Returned on time — No fine!</strong>
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        {% if fine > 0 %}
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink2);margin-bottom:20px;">
+            <input type="checkbox" name="fine_paid" style="width:15px;height:15px;accent-color:var(--sage);">
+            Fine of <strong style="color:var(--rose);">&nbsp;₹{{ fine }}&nbsp;</strong> has been collected
+        </label>
+        {% endif %}
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-sage"><i class="fas fa-rotate-left"></i> Confirm Return</button>
+            <a href="{{ url_for('issued_books') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

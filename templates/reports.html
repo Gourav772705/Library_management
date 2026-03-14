@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Reports — LibraryMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Reports</h2><p>Analytics and overdue tracking</p></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:26px;">
+    <div class="card" style="text-align:center;">
+        <div style="font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;">Fine Rate</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--amber);">₹{{ fine_per_day }}/day</div>
+    </div>
+    <div class="card" style="text-align:center;">
+        <div style="font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;">Total Fines Collected</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--sage);">₹{{ "%.0f"|format(total_fine) }}</div>
+    </div>
+    <div class="card" style="text-align:center;">
+        <div style="font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;">Unpaid Fines</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--rose);">₹{{ "%.0f"|format(unpaid_fine) }}</div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:22px;">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px;">
+        <i class="fas fa-clock" style="color:var(--rose);font-size:16px;"></i> Overdue Books ({{ overdue_books|length }})
+    </div>
+    {% if overdue_books %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>#</th><th>Book</th><th>Member</th><th>Phone</th><th>Due Date</th><th>Days Late</th><th>Fine</th></tr></thead>
+            <tbody>
+                {% for r in overdue_books %}
+                <tr>
+                    <td class="text-muted">{{ r.id }}</td>
+                    <td><strong>{{ r.title }}</strong></td>
+                    <td>{{ r.name }}<br><small class="text-muted">{{ r.email }}</small></td>
+                    <td class="text-muted">{{ r.phone or '—' }}</td>
+                    <td style="color:var(--rose);">{{ r.due_date }}</td>
+                    <td><span style="font-weight:600;color:var(--rose);">{{ r.days_late|int }} days</span></td>
+                    <td><span style="font-weight:600;color:var(--rose);">₹{{ (r.days_late|int) * fine_per_day }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-circle-check" style="color:var(--sage);opacity:1;"></i><p style="color:var(--sage);">No overdue books!</p></div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px;">
+        <i class="fas fa-fire" style="color:var(--amber);font-size:16px;"></i> Most Issued Books
+    </div>
+    {% if top_books %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Rank</th><th>Title</th><th>Author</th><th>Times Issued</th></tr></thead>
+            <tbody>
+                {% for b in top_books %}
+                <tr>
+                    <td style="font-size:18px;">{% if loop.index==1 %}🥇{% elif loop.index==2 %}🥈{% elif loop.index==3 %}🥉{% else %}<span class="text-muted">#{{ loop.index }}</span>{% endif %}</td>
+                    <td><strong>{{ b.title }}</strong></td>
+                    <td class="text-muted">{{ b.author }}</td>
+                    <td><span class="badge badge-issued">{{ b.issue_count }} issues</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-chart-simple"></i><p>No data yet.</p></div>
+    {% endif %}
+</div>
+
+{% endblock %}
